@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Abrir el proyecto desde el zip
+        run: |
+          unzip -q PinguFit-v1.zip
+          cp -r pingufit/. .
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,4 +41,12 @@ jobs:
           mkdir /tmp/pub
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/pub/pingufit.apk
           cp app/src/main/assets/index.html /tmp/pub/index.html
-          echo "{\"versionCode\": ${{ github.run_n
+          echo "{\"versionCode\": ${{ github.run_number }}, \"versionName\": \"1.0.${{ github.run_number }}\"}" > /tmp/pub/version.json
+          cd /tmp/pub
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -q -m "APK 1.0.${{ github.run_number }}"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin apk
