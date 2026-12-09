@@ -1,0 +1,39 @@
+name: Build PinguFit APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.5
+
+      - name: Estampar version de interfaz
+        run: |
+          V=$(date +%s)
+          sed -i "s/name=\"pingufit-ui\" content=\"[0-9]*\"/name=\"pingufit-ui\" content=\"$V\"/" app/src/main/assets/index.html
+
+      - name: Compilar APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publicar en rama apk
+        run: |
+          mkdir /tmp/pub
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/pub/pingufit.apk
+          cp app/src/main/assets/index.html /tmp/pub/index.html
+          echo "{\"versionCode\": ${{ github.run_n
