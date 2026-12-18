@@ -19,6 +19,11 @@ jobs:
           unzip -q PinguFit-v1.zip
           cp -r pingufit/. .
 
+      # Si subes un index.html a la raíz del repo, reemplaza la interfaz del zip
+      - name: Usar index.html nuevo (si existe)
+        run: |
+          if [ -f index.html ]; then cp index.html app/src/main/assets/index.html; fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,7 +33,7 @@ jobs:
         with:
           gradle-version: 8.5
 
-      - name: Estampar version de interfaz
+      - name: Estampar versión de interfaz
         run: |
           V=$(date +%s)
           sed -i "s/name=\"pingufit-ui\" content=\"[0-9]*\"/name=\"pingufit-ui\" content=\"$V\"/" app/src/main/assets/index.html
